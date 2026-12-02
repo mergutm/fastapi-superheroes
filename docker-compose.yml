@@ -22,6 +22,9 @@ services:
 
   api:
     build: .
+    volumes:
+      - ./app:/app/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     container_name: estudiantes_api
     restart: unless-stopped
     environment:
@@ -35,6 +38,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  web:
+    build: ./php
+    container_name: estudiantes_web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
 
 volumes:
   mysql_data:
